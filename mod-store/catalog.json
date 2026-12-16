@@ -1,29 +1,29 @@
 {
-  "updated": "2026-11-17",
+  "updated": "2026-12-15",
   "host": "github",
   "mods": [
     {
       "id": "jimbobs-custom-characters",
       "name": "Jimbob's Custom Characters",
-      "version": "0.5.4",
+      "version": "0.5.5",
       "author": "Jimbob \u00b7 Discord jimbob1111",
-      "description": "Paint any Happy Wheels character and keep your own riders. Open Custom Characters on the title screen, recolour and draw without changing physics, and make the menu icon in the same editor. Characters stay saved across updates. Share a .jskin file or browse Community skins. Extra characters page on the character select screen.",
-      "file": "zips/jimbobs-custom-characters-0.5.4.zip",
-      "sha256": "872e239a9c2f667412e1d2212947c8717fbd00f55289d0f808f88624038496bc"
+      "description": "Paint any Happy Wheels character and keep your own riders. Open Custom Characters on the title screen, recolour and draw without changing physics, and make the menu icon in the same editor. Characters stay saved across updates. Share a .jskin file or browse Community skins. On Happy Wheels 1.99.4 an enabled skin paints onto that rider in a level.",
+      "file": "zips/jimbobs-custom-characters-0.5.5.zip",
+      "sha256": "a54d969638382f7b5617afdba07216c0ead9cd69d410340756b9be09bc468715"
     },
     {
       "id": "jimbobs-multiplayer",
       "name": "Jimbob's Multiplayer Mod",
-      "version": "0.7.10",
+      "version": "0.7.11",
       "author": "Jimbob \u00b7 Discord jimbob1111",
       "description": "Ghost racing and host-run Shared Physics, public rooms, Steam invites and chat. Browse and play Jimbob Maps with automatic verified downloads. Play published tycoon and Studio maps, or start a solo room. Builder is not required for players.",
-      "file": "zips/jimbobs-multiplayer-0.7.10.zip",
-      "sha256": "452fc4a70c5b69b5dc9a6d2c93240a57b5f3c50e8c193ea980eda0a4d91d0999"
+      "file": "zips/jimbobs-multiplayer-0.7.11.zip",
+      "sha256": "ade86e773f3a037b7cd08a914015b52976792fce3db324e42dcaec5fba65ad25"
     }
   ],
   "launcher": {
-    "version": "0.2.6",
-    "file": "https://github.com/MathewRegier/jhwml/releases/download/v0.2.6/JHWML-Mod-Launcher-0.2.6.zip",
-    "sha256": "5e019e2f8393ca1fc321ec79ca4a2aa73867dc4b33fed56002355e6bf723722a"
+    "version": "0.2.7",
+    "file": "https://github.com/MathewRegier/jhwml/releases/download/v0.2.7/JHWML-Mod-Launcher-0.2.7.zip",
+    "sha256": "3c819ca7ed21cd1016069df7a73f7bfa8bd1e7d3b8038f5a64d7a7cc1e1d0b8a"
   }
 }
