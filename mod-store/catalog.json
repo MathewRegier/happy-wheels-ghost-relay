@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "host": "github",
   "mods": [
     {
@@ -14,11 +14,11 @@
     {
       "id": "jimbobs-multiplayer",
       "name": "Jimbob's Multiplayer Mod",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "author": "Jimbob \u00b7 Discord jimbob1111",
       "description": "Ghost racing and host-run Shared Physics, public rooms, Steam invites and chat. Browse and play Jimbob Maps with automatic verified downloads. Play published tycoon and Studio maps, or start a solo room. Builder is not required for players.",
-      "file": "zips/jimbobs-multiplayer-0.8.0.zip",
-      "sha256": "14bac9ae60a4e9dbb4612b1864bd5f0ec22c2a5403367c4861a81dc9c6f99f8d"
+      "file": "zips/jimbobs-multiplayer-0.8.1.zip",
+      "sha256": "b95bd4e022f0b4e3c86d4f8d90e28d103be7cca24517b8546689a29a2e5cdc68"
     }
   ],
   "launcher": {
