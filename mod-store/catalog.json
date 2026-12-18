@@ -14,11 +14,11 @@
     {
       "id": "jimbobs-multiplayer",
       "name": "Jimbob's Multiplayer Mod",
-      "version": "0.8.2",
+      "version": "0.8.3",
       "author": "Jimbob \u00b7 Discord jimbob1111",
       "description": "Ghost racing and host-run Shared Physics, public rooms, Steam invites and chat. Browse and play Jimbob Maps with automatic verified downloads. Play published tycoon and Studio maps, or start a solo room. Builder is not required for players.",
-      "file": "zips/jimbobs-multiplayer-0.8.2.zip",
-      "sha256": "8217563a73418e719e2188146b5f718bd179ab8984cb80888444c3a4145609ad"
+      "file": "zips/jimbobs-multiplayer-0.8.3.zip",
+      "sha256": "656c9e6cfa3a796603664f39968c7c2b5b95945ed9f98ad387f8710a818f31bf"
     }
   ],
   "launcher": {
