@@ -129,9 +129,10 @@ function createRelay({host='127.0.0.1',port=19799,countdown=3000,restartVoteMs=3
     const current=roomPhase(room);
     const phase=!room.launchId?playerPhase(room,p):current==='selecting'?(Number.isInteger(p.confirmed)?'selected':'selecting'):p.prepared?'ready':'loading';
     const confirmed=Number.isInteger(p.confirmed)?p.confirmed:null;
-    return {id:p.id,name:p.name,ready:p.ready,phase,loaded:room.launchId?!!p.prepared:phase==='ingame',character:confirmed,confirmed,skin:p.skin||'',prepared:!!p.prepared,finished:!!p.finished,time:p.finished?p.finishTime:null};
+    return {id:p.id,name:p.name,...(p.modVersion?{modVersion:p.modVersion}:{}),
+      ...(room.launchId&&p.progressLaunch===room.launchId?{progress:p.progress}:{}),ready:p.ready,phase,loaded:room.launchId?!!p.prepared:phase==='ingame',character:confirmed,confirmed,skin:p.skin||'',prepared:!!p.prepared,finished:!!p.finished,time:p.finished?p.finishTime:null};
   }
-  const state=room=>broadcast(room,{type:'room',code:room.code,name:room.name||'Happy Wheels room',visibility:room.visibility||'friends',passwordProtected:!!room.password,hostId:room.hostId,mode:room.mode||'ghost',capacity:room.capacity||8,solo:!!room.solo,collide:room.collide!==false,locked:!!room.locked,launched:!!room.launched,gate:!!room.gate,launchId:room.launchId||0,lobbyRev:room.lobbyRev||0,phase:roomPhase(room),start:room.start||null,rules:room.rules||null,countdownMs:room.countdownMs||countdown,results:room.results||null,restartVote:voteState(room),capabilities:['shared-physics-v1','shared-pose-v1',authority.PROTOCOL,'restart-vote-v1','race-transitions-v1','lobby-directory-v1',...(resolveMap?['hosted-maps-v1']:[])],meta:room.meta,pick:room.pick||null,checking:!!room.check,players:[...room.players.values()].map(p=>rosterEntry(room,p))});
+  const state=room=>broadcast(room,{type:'room',code:room.code,name:room.name||'Happy Wheels room',visibility:room.visibility||'friends',passwordProtected:!!room.password,hostId:room.hostId,mode:room.mode||'ghost',capacity:room.capacity||8,solo:!!room.solo,collide:room.collide!==false,locked:!!room.locked,launched:!!room.launched,gate:!!room.gate,launchId:room.launchId||0,lobbyRev:room.lobbyRev||0,phase:roomPhase(room),start:room.start||null,rules:room.rules||null,countdownMs:room.countdownMs||countdown,results:room.results||null,restartVote:voteState(room),capabilities:['load-progress-v1','shared-physics-v1','shared-pose-v1',authority.PROTOCOL,'restart-vote-v1','race-transitions-v1','lobby-directory-v1',...(resolveMap?['hosted-maps-v1']:[])],meta:room.meta,pick:room.pick||null,checking:!!room.check,players:[...room.players.values()].map(p=>rosterEntry(room,p))});
   function resetReady(room){room.check=false;room.start=null;for(const p of room.players.values()){p.ready=false;p.finished=false;p.finishTime=null;p.lastTime=-1;}}
   function clearResultsTimer(room){if(room.resultsTimer){clearTimeout(room.resultsTimer);room.resultsTimer=null;}if(room.survivalTimer){clearTimeout(room.survivalTimer);room.survivalTimer=null;}}
   function cancel(room,message){clearResultsTimer(room);room.results=null;room.lingerUntil=null;resetReady(room);clearAttempt(room);broadcast(room,{type:'cancel',message,launchId:0,lobbyRev:room.lobbyRev});state(room);}
@@ -317,17 +318,20 @@ function createRelay({host='127.0.0.1',port=19799,countdown=3000,restartVoteMs=3
     room.players.delete(ws.id);ws.room=null;
     endVote(room,'playersChanged');
     if(!room.players.size){clearResultsTimer(room);rooms.delete(room.code);return;}
+    // Give the room to a matching client when possible. A shared simulation
+    // cannot be handed off mid-step, so keep its map and reset the attempt.
+    const successor=()=>[...room.players.values()].find(p=>p.modVersion&&p.modVersion===ws.modVersion)?.id||room.players.keys().next().value;
     const selecting=room.launchId&&!room.start&&!room.results&&(room.phase==='selecting'||room.phase==='loading');
     if(selecting&&(room.hostId===ws.id||room.players.size<2)){
       const hostLeft=room.hostId===ws.id;
-      if(hostLeft)room.hostId=room.players.keys().next().value;
+      if(hostLeft)room.hostId=successor();
       clearAttempt(room);
       broadcast(room,{type:'left',id:ws.id,name,racing:false});
       broadcast(room,{type:'cancel',message:hostLeft?'The host disconnected. Back in the lobby.':'Not enough players. Back in the lobby.'});
       state(room);
       return;
     }
-    if(room.hostId===ws.id){room.hostId=room.players.keys().next().value;if(room.mode==='shared')cancel(room,'Host left. Shared world ended; the new host can start again.');}
+    if(room.hostId===ws.id){room.hostId=successor();if(room.mode==='shared')cancel(room,'Host left. Shared world ended; the new host can start again.');}
     broadcast(room,{type:'left',id:ws.id,name,racing});
     state(room);
     survivalState(room,{players:[]});
@@ -358,6 +362,15 @@ function createRelay({host='127.0.0.1',port=19799,countdown=3000,restartVoteMs=3
         if(m.type==='ping'){
           if(typeof m.clientTime==='number'&&Number.isFinite(m.clientTime))send(ws,{type:'pong',clientTime:m.clientTime,serverTime:Date.now()});
           return;
+        }
+        if(m.type==='loadProgress'){
+          const attempt=ws.room;
+          if(!attempt||!attempt.launchId||attempt.launchId!==m.launchId||attempt.start||attempt.results)return;
+          if(!['Downloading','Downloaded','Preparing','Load failed'].includes(m.stage))return;
+          if(ws.progressLaunch===m.launchId&&ws.progress===m.stage)return;
+          if(now-(ws.lastProgress||0)<100)return;
+          ws.progressLaunch=m.launchId;ws.progress=m.stage;ws.lastProgress=now;
+          state(attempt);return;
         }
         if(m.type==='status'){
           if(!ws.room)throw Error('Join a room first');
@@ -409,6 +422,7 @@ function createRelay({host='127.0.0.1',port=19799,countdown=3000,restartVoteMs=3
           if(ws.joinPending)throw Error('A room connection is already in progress.');
           if(ws.room)throw Error('Leave the current room first');if(m.protocol!==core.VERSION&&m.meta?.protocol!==core.VERSION)throw Error('Unsupported game protocol');if(m.meta!=null&&!validMeta(m.meta))throw Error('Invalid level');
           if(m.type==='create'&&m.meta?.source==='jimbob')throw Error('Open a lobby, then select the hosted map.');
+          ws.modVersion=typeof m.modVersion==='string'&&/^\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(m.modVersion)?m.modVersion:'';
           ws.features=Array.isArray(m.capabilities)?m.capabilities.filter(v=>v==='hosted-maps-v1'):[];
           ws.joinPending=true;
           try{
